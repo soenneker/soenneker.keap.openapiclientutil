@@ -21,13 +21,14 @@ public sealed class KeapOpenApiClientUtil : IKeapOpenApiClientUtil
 
     public KeapOpenApiClientUtil(IKeapOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<KeapOpenApiClient>(async token =>
+        _client = new AsyncSingleton<KeapOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IKeapOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Keap:AccessToken");
-            string authHeaderName = configuration["Keap:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Keap:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Keap:AccessToken");
+            string authHeaderName = config["Keap:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Keap:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
