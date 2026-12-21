@@ -28,8 +28,8 @@ public sealed class KeapOpenApiClientUtil : IKeapOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Keap:AccessToken");
             string authHeaderName = config["Keap:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Keap:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Keap:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient);
